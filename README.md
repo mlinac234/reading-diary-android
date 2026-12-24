@@ -5,6 +5,14 @@
 An Android app for keeping track of books you have read. University project by
 **Luka Mlinac** (main author) and a fellow student. The app is in Croatian.
 
+<p>
+  <img src="docs/login.png" width="19%" alt="Login screen">
+  <img src="docs/books.png" width="19%" alt="List of books">
+  <img src="docs/book.png" width="19%" alt="Details of one book">
+  <img src="docs/statistics.png" width="19%" alt="Reading statistics">
+  <img src="docs/challenge.png" width="19%" alt="Yearly reading challenge">
+</p>
+
 ## Features
 
 - Registration, login and password reset with email
