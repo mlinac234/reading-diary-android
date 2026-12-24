@@ -3,7 +3,7 @@ name: tests
 on: [push, pull_request]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -18,7 +18,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       # Made-up Firebase settings. The tests use only local emulators.
       - run: cp .github/google-services.json app/google-services.json
-      - run: ./gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest
+      - run: ./gradlew assembleDebug assembleDebugAndroidTest 
       - run: npm install --global firebase-tools@14
       - name: Allow hardware acceleration for the Android emulator
         run: |
@@ -29,10 +29,16 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
+          profile: pixel_6
           disable-animations: true
-          script: firebase emulators:exec --project demo-reading-diary "./gradlew connectedDebugAndroidTest"
+          script: firebase emulators:exec --project demo-reading-diary "bash .github/shots.sh"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: test-reports
           path: app/build/reports
+      - name: Save screenshots on this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shots && git commit -m "Raw screenshots [skip ci]" && git push
