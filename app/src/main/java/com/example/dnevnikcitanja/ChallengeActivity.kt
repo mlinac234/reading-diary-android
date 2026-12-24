@@ -6,6 +6,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
+import com.google.firebase.auth.FirebaseAuth
 import java.util.Calendar
 
 // Ekran za praćenje godišnjeg cilja čitanja
@@ -25,7 +26,9 @@ class ChallengeActivity : BaseActivity() {
 
         // Učitavanje prethodno spremljenog cilja iz SharedPreferences
         val prefs = getSharedPreferences("challenge_prefs", MODE_PRIVATE)
-        val savedGoal = prefs.getInt("goal", 0)
+        // Svaki korisnik na istom uređaju ima svoj cilj
+        val goalKey = "goal_" + FirebaseAuth.getInstance().currentUser?.uid
+        val savedGoal = prefs.getInt(goalKey, 0)
         if (savedGoal > 0) etGoal.setText(savedGoal.toString())
 
         // Gumb za spremanje novog cilja
@@ -36,7 +39,7 @@ class ChallengeActivity : BaseActivity() {
                 return@setOnClickListener
             }
             // Spremanje cilja u SharedPreferences
-            prefs.edit().putInt("goal", input).apply()
+            prefs.edit().putInt(goalKey, input).apply()
             updateProgress(input, tvCount, progressBar, tvMotivation)
             Toast.makeText(this, "Cilj spremljen!", Toast.LENGTH_SHORT).show()
         }
@@ -51,8 +54,8 @@ class ChallengeActivity : BaseActivity() {
         val repo = FirestoreRepository()
 
         // Dohvaćamo knjige iz Firestorea i filtriramo po tekućoj godini
-        repo.getBooks { result ->
-            val readThisYear = result.count { it.second.year == currentYear }
+        repo.getBooks(this) { result ->
+            val readThisYear = result.count { it.year == currentYear }
 
             tvCount.text = "$readThisYear / $goal"
 

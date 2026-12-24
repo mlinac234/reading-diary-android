@@ -1,79 +1,41 @@
 package com.example.dnevnikcitanja
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
-import android.content.Intent
 
 // Ekran koji prikazuje sve detalje odabrane knjige
-// Otvara se klikom na knjigu u HomeActivity
+// Otvara se klikom na knjigu na početnoj ili u favoritima
 class BookDetailActivity : BaseActivity() {
 
-    // Prati je li knjiga trenutno u favoritima
-    private var isFavorite = false
-    private var favoriteId = ""
     private val repo = FirestoreRepository()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_book_detail)
 
-        // Dohvaćamo Book objekt i njegov Firestore ID ( kroz intent)
-        val book = intent.getSerializableExtra("book") as? Book
-        val bookId = intent.getStringExtra("bookId") ?: ""
+        // Mijenjamo hamburger ikonu u strelicu za povratak
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        toolbar.setNavigationOnClickListener { finish() }
 
-        // Ako knjiga nije pronađena, zatvaramo ekran
-        if (book == null) {
+        val bookId = intent.getStringExtra("bookId")
+        if (bookId.isNullOrEmpty()) {
             finish()
             return
         }
 
-        // Postavljamo naslov na zajednički toolbar iz BaseActivity
+        // Slušamo promjene, pa se nakon uređivanja odmah vide novi podaci
+        repo.getBook(this, bookId) { book ->
+            // Obrisana knjiga zatvara ekran
+            if (book == null) finish() else showBook(book)
+        }
+    }
+
+    private fun showBook(book: Book) {
         toolbar.title = book.title
 
-// Mijenjamo hamburger ikonu u strelicu za povratak
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-// Preuzimamo klik na navigacijsku ikonu i vraćamo se na prethodni ekran
-        toolbar.setNavigationOnClickListener { finish() }
-
-        // Gumb za uređivanje otvara EditBookActivity s predispunjenim podacima
-        findViewById<MaterialButton>(R.id.btn_edit_book).setOnClickListener {
-            val intent = Intent(this, EditBookActivity::class.java)
-            intent.putExtra("book", book)
-            intent.putExtra("bookId", bookId)
-            startActivity(intent)
-        }
-
-
-        val btnFavorite = findViewById<MaterialButton>(R.id.btn_favorite)
-
-// Provjeravamo je li knjiga već u favoritima
-        repo.getFavorites { favorites ->
-            val match = favorites.find { it.second.title == book.title && it.second.author == book.author }
-            if (match != null) {
-                isFavorite = true
-                favoriteId = match.first
-                btnFavorite.text = "Ukloni iz favorita ♥"
-            }
-        }
-
-// Toggle favorita na klik
-        btnFavorite.setOnClickListener {
-            if (isFavorite) {
-                // Uklanjamo iz favorita
-                repo.deleteFromFavorites(favoriteId)
-                isFavorite = false
-                btnFavorite.text = "Dodaj u favorite ♡"
-            } else {
-                // Dodajemo u favorite
-                repo.addToFavorites(book)
-                isFavorite = true
-                btnFavorite.text = "Ukloni iz favorita ♥"
-            }
-        }
-        // Popunjavanje tekstualnih polja podacima knjige
         findViewById<TextView>(R.id.tv_detail_title).text = book.title
         findViewById<TextView>(R.id.tv_detail_author).text = book.author
         findViewById<TextView>(R.id.tv_detail_pages).text = "Stranice: ${book.pages}"
@@ -90,20 +52,28 @@ class BookDetailActivity : BaseActivity() {
         val dateStr = if (book.year > 0) "$monthStr ${book.year}" else monthStr
         findViewById<TextView>(R.id.tv_detail_date).text = "Pročitano: $dateStr"
 
-        // Prikaz bilješke ili placeholder teksta ako bilješka ne postoji
-        val noteText = if (book.note.isNotBlank()) book.note else "Nema bilješke."
-        findViewById<TextView>(R.id.tv_detail_note).text = noteText
+        // Prikaz bilješke ili zamjenskog teksta ako bilješka ne postoji
+        findViewById<TextView>(R.id.tv_detail_note).text = book.note.ifBlank { "Nema bilješke." }
 
-        // Gumb za brisanje — otvara dijalog za potvrdu
+        // Gumb dodaje knjigu u favorite ili je uklanja iz njih
+        val btnFavorite = findViewById<MaterialButton>(R.id.btn_favorite)
+        btnFavorite.text = if (book.favorite) "Ukloni iz favorita ♥" else "Dodaj u favorite ♡"
+        btnFavorite.setOnClickListener { repo.setFavorite(book.id, !book.favorite) }
+
+        // Gumb za uređivanje otvara EditBookActivity s predispunjenim podacima
+        findViewById<MaterialButton>(R.id.btn_edit_book).setOnClickListener {
+            val intent = Intent(this, EditBookActivity::class.java)
+            intent.putExtra("book", book)
+            startActivity(intent)
+        }
+
+        // Gumb za brisanje otvara dijalog za potvrdu
         findViewById<MaterialButton>(R.id.btn_delete_book).setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Obriši knjigu")
                 .setMessage("Sigurno želiš obrisati \"${book.title}\"?")
-                .setPositiveButton("Obriši") { _, _ ->
-                    // Brišemo knjigu iz Firestore baze prema ID-u dokumenta
-                    FirestoreRepository().deleteBook(bookId)
-                    finish()
-                }
+                // Nakon brisanja slušatelj dobije null i zatvori ekran
+                .setPositiveButton("Obriši") { _, _ -> repo.deleteBook(book.id) }
                 .setNegativeButton("Odustani", null)
                 .show()
         }

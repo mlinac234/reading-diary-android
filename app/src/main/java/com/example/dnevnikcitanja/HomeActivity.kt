@@ -14,9 +14,7 @@ class HomeActivity : BaseActivity() {
     // Repozitorij za komunikaciju s Firestore bazom
     private val repo = FirestoreRepository()
 
-    // Lista knjiga i njihovih Firestore ID-eva
     private val books = mutableListOf<Book>()
-    private val bookIds = mutableListOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,20 +28,14 @@ class HomeActivity : BaseActivity() {
         // Adapter prima listu knjiga i otvara detalje na klik
         recyclerView.adapter = BookAdapter(books) { book ->
             val intent = Intent(this, BookDetailActivity::class.java)
-            // Šaljemo Book objekt i njegov Firestore ID kroz Intent
-            intent.putExtra("book", book)
-            intent.putExtra("bookId", bookIds[books.indexOf(book)])
+            intent.putExtra("bookId", book.id)
             startActivity(intent)
         }
 
         // Slušamo promjene u Firestore kolekciji u stvarnom vremenu
-        repo.getBooks { result ->
+        repo.getBooks(this) { result ->
             books.clear()
-            bookIds.clear()
-            result.forEach { (id, book) ->
-                bookIds.add(id)
-                books.add(book)
-            }
+            books.addAll(result)
             recyclerView.adapter?.notifyDataSetChanged()
         }
     }

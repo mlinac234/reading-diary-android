@@ -8,7 +8,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 
 // Ekran za uređivanje podataka već pročitane knjige
-// Prima Book objekt i bookId kroz Intent, predpunjava formu i sprema izmjene u Firestore
+// Prima Book objekt kroz Intent, predpunjava formu i sprema izmjene u Firestore
 class EditBookActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -17,9 +17,8 @@ class EditBookActivity : BaseActivity() {
 
         toolbar.title = "Uredi knjigu"
 
-        // Dohvaćamo knjigu i njen Firestore ID iz Intenta
+        // Dohvaćamo knjigu iz Intenta
         val book = intent.getSerializableExtra("book") as? Book
-        val bookId = intent.getStringExtra("bookId") ?: ""
 
         if (book == null) { finish(); return }
 
@@ -38,7 +37,7 @@ class EditBookActivity : BaseActivity() {
         authorField.setText(book.author)
         pagesField.setText(book.pages.toString())
         monthSpinner.setSelection(book.month - 1)
-        yearSpinner.setSelection(book.year - 2020)
+        setupYearSpinner(yearSpinner, book.year)
         ratingBar.rating = book.rating.toFloat()
         noteField.setText(book.note)
 
@@ -53,7 +52,7 @@ class EditBookActivity : BaseActivity() {
             val author = authorField.text.toString().trim()
             val pages = pagesField.text.toString().toIntOrNull() ?: 0
             val month = monthSpinner.selectedItemPosition + 1
-            val year = 2020 + yearSpinner.selectedItemPosition
+            val year = yearSpinner.selectedItem as Int
             val genre = genreSpinner.selectedItem.toString()
             val rating = ratingBar.rating.toInt()
             val note = noteField.text.toString().trim()
@@ -64,8 +63,10 @@ class EditBookActivity : BaseActivity() {
             }
 
             // Spremanje ažurirane knjige u Firestore
-            val updatedBook = Book(title, author, pages, rating, note, month, genre, year)
-            FirestoreRepository().updateBook(bookId, updatedBook)
+            // copy zadržava ID i oznaku favorita
+            FirestoreRepository().updateBook(book.copy(
+                title = title, author = author, pages = pages, rating = rating,
+                note = note, month = month, genre = genre, year = year))
 
             Toast.makeText(this, "Knjiga uspješno ažurirana!", Toast.LENGTH_SHORT).show()
             finish()

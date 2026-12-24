@@ -31,15 +31,6 @@
         <item>Biografija</item>
         <item>Poezija</item>
     </string-array>
-    <string-array name="years_array">
-        <item>2020</item>
-        <item>2021</item>
-        <item>2022</item>
-        <item>2023</item>
-        <item>2024</item>
-        <item>2025</item>
-        <item>2026</item>
-    </string-array>
 
     <string name="label_note">Bilješka</string>
 </resources>

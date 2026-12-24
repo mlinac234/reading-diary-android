@@ -16,7 +16,6 @@ class FavoritesActivity : BaseActivity() {
 
     private val repo = FirestoreRepository()
     private val books = mutableListOf<Book>()
-    private val bookIds = mutableListOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,27 +31,21 @@ class FavoritesActivity : BaseActivity() {
         recyclerView.adapter = FavoritesAdapter(
             books,
             onRemove = { book ->
-                val id = bookIds[books.indexOf(book)]
-                // Uklanjamo knjigu iz favorites kolekcije u Firestoreu
-                repo.deleteFromFavorites(id)
+                // Knjiga ostaje u dnevniku, samo više nije omiljena
+                repo.setFavorite(book.id, false)
             },
             onItemClick = { book ->
                 // Otvaramo detalje knjige
                 val intent = Intent(this, BookDetailActivity::class.java)
-                intent.putExtra("book", book)
-                intent.putExtra("bookId", bookIds[books.indexOf(book)])
+                intent.putExtra("bookId", book.id)
                 startActivity(intent)
             }
         )
 
-        // Slušamo promjene u favorites kolekciji u stvarnom vremenu
-        repo.getFavorites { result ->
+        // Slušamo promjene u stvarnom vremenu i prikazujemo samo omiljene knjige
+        repo.getBooks(this) { result ->
             books.clear()
-            bookIds.clear()
-            result.forEach { (id, book) ->
-                bookIds.add(id)
-                books.add(book)
-            }
+            books.addAll(result.filter { it.favorite })
             recyclerView.adapter?.notifyDataSetChanged()
             tvEmpty.visibility = if (books.isEmpty()) View.VISIBLE else View.GONE
         }

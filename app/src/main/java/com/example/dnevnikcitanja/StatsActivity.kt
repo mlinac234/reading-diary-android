@@ -21,9 +21,7 @@ class StatsActivity : BaseActivity() {
 
         // Dohvaćanje knjiga iz Firestorea u stvarnom vremenu
         val repo = FirestoreRepository()
-        repo.getBooks { result ->
-            val books = result.map { it.second }
-
+        repo.getBooks(this) { books ->
             // Prikaz ukupnog broja knjiga
             findViewById<TextView>(R.id.tv_total_books).text =
                 books.size.toString()

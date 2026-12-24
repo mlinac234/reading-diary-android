@@ -95,7 +95,6 @@
                     android:id="@+id/sp_year"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:entries="@array/years_array"
                     android:layout_marginBottom="16dp"/>
 
                 <TextView

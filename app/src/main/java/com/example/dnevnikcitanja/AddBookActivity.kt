@@ -6,6 +6,7 @@ import android.widget.Spinner
 import android.widget.Toast
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
+import java.util.Calendar
 
 // Activity za dodavanje nove knjige u dnevnik
 class AddBookActivity : BaseActivity() {
@@ -30,9 +31,8 @@ class AddBookActivity : BaseActivity() {
         val noteField = findViewById<TextInputEditText>(R.id.et_note)
         val saveButton = findViewById<MaterialButton>(R.id.btn_save)
 
-        // Default godina je 2026.
-        // setSelection(6) označava sedmi item u spinneru
-        yearSpinner.setSelection(6)
+        // Na početku je odabrana tekuća godina
+        setupYearSpinner(yearSpinner, Calendar.getInstance().get(Calendar.YEAR))
 
         // Klik na gumb za spremanje knjige
         saveButton.setOnClickListener {
@@ -48,8 +48,7 @@ class AddBookActivity : BaseActivity() {
             // selectedItemPosition vraća index pa dodajemo +1 za pravi mjesec
             val month = monthSpinner.selectedItemPosition + 1
 
-            // Godina počinje od 2020 pa dodajemo poziciju spinnera
-            val year = 2020 + yearSpinner.selectedItemPosition
+            val year = yearSpinner.selectedItem as Int
 
             // Uzimamo odabrani žanr
             val genre = genreSpinner.selectedItem.toString()

@@ -1,6 +1,9 @@
 package com.example.dnevnikcitanja
 
 import android.content.Intent
+import android.os.Bundle
+import android.widget.ArrayAdapter
+import android.widget.Spinner
 import android.widget.FrameLayout
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
@@ -9,6 +12,8 @@ import androidx.drawerlayout.widget.DrawerLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.navigation.NavigationView
+import com.google.firebase.auth.FirebaseAuth
+import java.util.Calendar
 
 // BaseActivity služi kao zajednička baza za ostale aktivnosti.
 // Ovdje se nalazi toolbar, drawer menu i bottom navigation.
@@ -19,6 +24,30 @@ open class BaseActivity : AppCompatActivity() {
     lateinit var toolbar: MaterialToolbar
     lateinit var navigationView: NavigationView
     lateinit var bottomNav: BottomNavigationView
+
+    // Svi ekrani osim prijave i registracije traže prijavljenog korisnika
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (FirebaseAuth.getInstance().currentUser == null) openLogin()
+    }
+
+    // Otvara prijavu i uklanja sve ostale ekrane, pa gumb natrag ne vodi na njih
+    protected fun openLogin() {
+        val intent = Intent(this, LoginActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+        finish()
+    }
+
+    // Godine od 2020. do tekuće, tako da popis ne treba mijenjati svake godine
+    protected fun setupYearSpinner(spinner: Spinner, selectedYear: Int) {
+        val lastYear = maxOf(Calendar.getInstance().get(Calendar.YEAR), selectedYear)
+        val adapter = ArrayAdapter(
+            this, android.R.layout.simple_spinner_item, (FIRST_YEAR..lastYear).toList())
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinner.adapter = adapter
+        spinner.setSelection((selectedYear - FIRST_YEAR).coerceAtLeast(0))
+    }
 
     override fun setContentView(layoutResID: Int) {
 
@@ -128,5 +157,9 @@ open class BaseActivity : AppCompatActivity() {
 
             startActivity(intent)
         }
+    }
+
+    private companion object {
+        const val FIRST_YEAR = 2020
     }
 }

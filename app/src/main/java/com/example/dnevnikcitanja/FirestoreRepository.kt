@@ -1,67 +1,57 @@
 package com.example.dnevnikcitanja
 
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 
-// Klasa koja upravlja svim operacijama s Firestore bazom podataka
+// Klasa koja upravlja svim operacijama s Firestore bazom podataka.
+// Svaki korisnik ima svoje knjige: users/{uid}/books/{id}.
+// Da nitko ne može do tuđih knjiga, osiguravaju pravila u firestore.rules.
 class FirestoreRepository {
 
-    private val db = FirebaseFirestore.getInstance()
+    // Bez prijave putanja vodi do dokumenta kojem pravila ne daju pristup.
+    // BaseActivity u tom slučaju ionako odmah otvara prijavu.
+    private val uid = FirebaseAuth.getInstance().currentUser?.uid ?: "signed-out"
 
-    // Kolekcija pročitanih knjiga u Firestoreu
-    private val booksCollection = db.collection("books")
+    private val books = FirebaseFirestore.getInstance()
+        .collection("users").document(uid).collection("books")
 
-    // Kolekcija knjiga s liste želja u Firestoreu
-    private val wishlistCollection = db.collection("wishlist")
-
-    // Dodavanje knjige u kolekciju pročitanih
     fun addBook(book: Book) {
-        booksCollection.add(book)
+        books.add(book)
     }
 
-    // Brisanje knjige iz kolekcije pročitanih prema ID-u dokumenta
+    fun updateBook(book: Book) {
+        books.document(book.id).set(book)
+    }
+
+    fun setFavorite(id: String, favorite: Boolean) {
+        books.document(id).update("favorite", favorite)
+    }
+
     fun deleteBook(id: String) {
-        booksCollection.document(id).delete()
+        books.document(id).delete()
     }
 
-    // Dohvaćanje svih pročitanih knjiga u stvarnom vremenu
-    fun getBooks(onResult: (List<Pair<String, Book>>) -> Unit) {
-        booksCollection.addSnapshotListener { snapshot, _ ->
-            val books = snapshot?.documents?.mapNotNull { doc ->
-                val book = doc.toObject(Book::class.java)
-                if (book != null) Pair(doc.id, book) else null
-            } ?: emptyList()
-            onResult(books)
-        }
+    // Sve knjige u stvarnom vremenu, dok je ekran (owner) otvoren
+    fun getBooks(owner: LifecycleOwner, onResult: (List<Book>) -> Unit) {
+        books.addSnapshotListener { snapshot, _ ->
+            if (snapshot != null) onResult(snapshot.toObjects(Book::class.java))
+        }.removeWith(owner)
     }
 
-
-
-    // Kolekcija omiljenih knjiga u Firestoreu
-    private val favoritesCollection = db.collection("favorites")
-
-    // Dodavanje knjige u favorite
-    fun addToFavorites(book: Book) {
-        favoritesCollection.add(book)
+    // Jedna knjiga u stvarnom vremenu, null ako je obrisana
+    fun getBook(owner: LifecycleOwner, id: String, onResult: (Book?) -> Unit) {
+        books.document(id).addSnapshotListener { snapshot, _ ->
+            if (snapshot != null) onResult(snapshot.toObject(Book::class.java))
+        }.removeWith(owner)
     }
 
-    // Brisanje knjige iz favorita prema ID-u dokumenta
-    fun deleteFromFavorites(id: String) {
-        favoritesCollection.document(id).delete()
-    }
-
-    // Dohvaćanje svih omiljenih knjiga u stvarnom vremenu
-    fun getFavorites(onResult: (List<Pair<String, Book>>) -> Unit) {
-        favoritesCollection.addSnapshotListener { snapshot, _ ->
-            val books = snapshot?.documents?.mapNotNull { doc ->
-                val book = doc.toObject(Book::class.java)
-                if (book != null) Pair(doc.id, book) else null
-            } ?: emptyList()
-            onResult(books)
-        }
-    }
-
-    // Ažuriranje postojeće knjige u Firestoreu prema ID-u dokumenta
-    fun updateBook(id: String, book: Book) {
-        booksCollection.document(id).set(book)
+    // Kad se ekran uništi, prestajemo slušati promjene
+    private fun ListenerRegistration.removeWith(owner: LifecycleOwner) {
+        owner.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) = remove()
+        })
     }
 }
