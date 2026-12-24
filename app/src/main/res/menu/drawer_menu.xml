@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:title="POČETNA"
+        android:icon="@drawable/ic_home"/>
+    <item
+        android:id="@+id/nav_add"
+        android:title="DODAJ KNJIGU"
+        android:icon="@drawable/ic_add"/>
+    <item
+        android:id="@+id/nav_stats"
+        android:title="STATISTIKA"
+        android:icon="@drawable/ic_stats"/>
+    <item
+        android:id="@+id/nav_favorites"
+        android:title="FAVORITES"
+        android:icon="@drawable/ic_srce"/>
+
+    <item
+        android:id="@+id/nav_challenge"
+        android:title="READING CHALLENGE"
+        android:icon="@drawable/ic_challenge"/>
+
+    <item
+        android:id="@+id/nav_settings"
+        android:title="POSTAVKE"
+        android:icon="@drawable/ic_settings"/>
+
+</menu>

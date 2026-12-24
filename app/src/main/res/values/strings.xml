@@ -1,0 +1,45 @@
+<resources>
+    <string name="app_name">Dnevnik čitanja</string>
+    <string name="open">Otvori izbornik</string>
+    <string name="close">Zatvori izbornik</string>
+
+    <string-array name="months_array">
+        <item>Siječanj</item>
+        <item>Veljača</item>
+        <item>Ožujak</item>
+        <item>Travanj</item>
+        <item>Svibanj</item>
+        <item>Lipanj</item>
+        <item>Srpanj</item>
+        <item>Kolovoz</item>
+        <item>Rujan</item>
+        <item>Listopad</item>
+        <item>Studeni</item>
+        <item>Prosinac</item>
+    </string-array>
+
+    <string-array name="genres_array">
+        <item>Roman</item>
+        <item>Klasika</item>
+        <item>Fantasy</item>
+        <item>Sci-fi</item>
+        <item>Distopija</item>
+        <item>Triler</item>
+        <item>Krimić</item>
+        <item>Drama</item>
+        <item>Filozofija</item>
+        <item>Biografija</item>
+        <item>Poezija</item>
+    </string-array>
+    <string-array name="years_array">
+        <item>2020</item>
+        <item>2021</item>
+        <item>2022</item>
+        <item>2023</item>
+        <item>2024</item>
+        <item>2025</item>
+        <item>2026</item>
+    </string-array>
+
+    <string name="label_note">Bilješka</string>
+</resources>

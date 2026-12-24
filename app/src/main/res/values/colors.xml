@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Tvoja paleta -->
+    <color name="sage_dark">#41431B</color>
+    <color name="sage_light">#AEB784</color>
+    <color name="cream_background">#F8F3E1</color>
+    <color name="card_beige">#E3DBBB</color>
+    <color name="text_dark">#3D3528</color>
+    <color name="bronze_accent">#41431B</color>
+    <color name="divider_soft">#AEB784</color>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/cream_background">
+
+    <!-- Poruka koja se prikazuje kad je wishlist prazan -->
+    <TextView
+        android:id="@+id/tv_empty_wishlist"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Nemaš favorite knjiga :("
+        android:textColor="@color/text_dark"
+        android:textSize="16sp"
+        android:textStyle="italic"
+        android:gravity="center"
+        android:padding="32dp"
+        android:visibility="gone"/>
+
+    <!-- Lista knjiga s wishlist-a -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_wishlist"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="8dp"
+        android:clipToPadding="false"/>
+
+</LinearLayout>
